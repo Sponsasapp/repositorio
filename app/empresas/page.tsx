@@ -163,7 +163,7 @@ export default async function EmpresasPage({
             actions={[{ label: "Limpar filtros", href: "/empresas" }]}
           />
         ) : (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {companies.map((c) => (
               <CompanyCard key={c.id} company={c} />
             ))}

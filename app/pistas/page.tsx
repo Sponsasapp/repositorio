@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
+import { EmptyState } from "@/components/empty-state";
+import { FlagIcon } from "lucide-react";
 import { SponseeCard } from "@/components/sponsee-card";
 import { modalityLabel } from "@/lib/sports";
 
@@ -63,14 +64,14 @@ export default async function PistasPage({
         </form>
 
         {rows.length === 0 ? (
-          <p className="text-muted-foreground mt-10 text-sm">
-            Nenhuma pista cadastrada ainda.{" "}
-            <Link href="/cadastro?tipo=pista" className="underline">
-              Cadastrar minha pista
-            </Link>
-          </p>
+          <EmptyState
+            icon={FlagIcon}
+            title="Nenhuma pista cadastrada"
+            text="Os perfis aparecem aqui assim que são criados. Se você é do ramo, cadastre o seu e já apareça pras marcas."
+            actions={[{ label: "Cadastrar minha pista", href: "/cadastro?tipo=pista" }]}
+          />
         ) : (
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="stagger mt-8 grid gap-3 sm:grid-cols-2">
             {rows.map((r) => (
               <SponseeCard
                 key={r.id}

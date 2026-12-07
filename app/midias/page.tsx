@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
+import { EmptyState } from "@/components/empty-state";
+import { CameraIcon } from "lucide-react";
 import { SponseeCard } from "@/components/sponsee-card";
 
 export const metadata: Metadata = {
@@ -63,14 +64,14 @@ export default async function MidiasPage({
         </form>
 
         {rows.length === 0 ? (
-          <p className="text-muted-foreground mt-10 text-sm">
-            Nenhuma mídia cadastrada ainda.{" "}
-            <Link href="/cadastro?tipo=midia" className="underline">
-              Cadastrar meu perfil
-            </Link>
-          </p>
+          <EmptyState
+            icon={CameraIcon}
+            title="Nenhuma mídia cadastrada"
+            text="Os perfis aparecem aqui assim que são criados. Se você é do ramo, cadastre o seu e já apareça pras marcas."
+            actions={[{ label: "Cadastrar meu perfil", href: "/cadastro?tipo=midia" }]}
+          />
         ) : (
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="stagger mt-8 grid gap-3 sm:grid-cols-2">
             {rows.map((r) => (
               <SponseeCard
                 key={r.id}

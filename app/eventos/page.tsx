@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
+import { EmptyState } from "@/components/empty-state";
+import { TicketIcon } from "lucide-react";
 import { SponseeCard } from "@/components/sponsee-card";
 import { formatDateBR } from "@/lib/format";
 
@@ -65,14 +66,14 @@ export default async function EventosPage({
         </form>
 
         {rows.length === 0 ? (
-          <p className="text-muted-foreground mt-10 text-sm">
-            Nenhum evento cadastrado ainda.{" "}
-            <Link href="/cadastro?tipo=evento" className="underline">
-              Cadastrar meu evento
-            </Link>
-          </p>
+          <EmptyState
+            icon={TicketIcon}
+            title="Nenhum evento cadastrado"
+            text="Os perfis aparecem aqui assim que são criados. Se você é do ramo, cadastre o seu e já apareça pras marcas."
+            actions={[{ label: "Cadastrar meu evento", href: "/cadastro?tipo=evento" }]}
+          />
         ) : (
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="stagger mt-8 grid gap-3 sm:grid-cols-2">
             {rows.map((r) => (
               <SponseeCard
                 key={r.id}

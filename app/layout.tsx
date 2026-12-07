@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Suspense } from "react";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { FlashToast } from "@/components/flash-toast";
+import { RouteLoader } from "@/components/route-loader";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import "./globals.css";
 
@@ -59,17 +60,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
+      suppressHydrationWarning
       className={`${inter.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal,.launch{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         {children}
         <ScrollReveal />
         <Toaster />
         <Suspense fallback={null}>
           <FlashToast />
+        </Suspense>
+        <Suspense fallback={null}>
+          <RouteLoader />
         </Suspense>
       </body>
     </html>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRightIcon } from "lucide-react";
+import { CountUp } from "@/components/count-up";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDateBR, paymentSummary } from "@/lib/format";
@@ -147,7 +149,7 @@ async function PainelSponsee({
         </Link>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Kpi label="Valor contratado / mês" value={formatBRL(receita)} />
+        <Kpi label="Valor contratado / mês" value={receita} money />
         <Kpi label="Patrocínios ativos" value={ativos.length} />
         <Kpi label="Entregas" value={0} href="/entregas" />
       </div>
@@ -163,8 +165,8 @@ async function PainelSponsee({
           </div>
           <div className="bg-muted mt-3 h-2 overflow-hidden rounded-full">
             <div
-              className="bg-primary h-full rounded-full"
-              style={{ width: `${prog.pct}%` }}
+              className="bar-fill bg-primary h-full rounded-full"
+              style={{ "--w": `${prog.pct}%` } as React.CSSProperties}
             />
           </div>
           <p className="text-muted-foreground mt-2 text-xs">
@@ -209,21 +211,30 @@ function Kpi({
   label,
   value,
   href,
+  money,
 }: {
   label: string;
-  value: string | number;
+  value: number;
   href?: string;
+  money?: boolean;
 }) {
   const inner = (
-    <div className="border-border bg-card rounded-lg border p-4">
+    <div
+      className={`border-border bg-card surface relative h-full overflow-hidden rounded-xl border p-4 transition-colors duration-200 ${
+        href ? "group-hover:border-primary/40" : ""
+      }`}
+    >
       <p className="text-muted-foreground text-[13px]">{label}</p>
-      <p className="font-[family-name:var(--font-heading)] mt-1 text-2xl">
-        {value}
+      <p className="mt-1.5 font-[family-name:var(--font-heading)] text-3xl leading-none">
+        <CountUp value={value} format={money ? "brl" : "int"} />
       </p>
+      {href && (
+        <ArrowUpRightIcon className="text-muted-foreground group-hover:text-primary absolute top-3.5 right-3.5 size-4 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      )}
     </div>
   );
   return href ? (
-    <Link href={href} className="hover:border-l-primary block rounded-lg">
+    <Link href={href} className="group block rounded-xl">
       {inner}
     </Link>
   ) : (
@@ -241,7 +252,7 @@ function Panel({
   action?: React.ReactNode;
 }) {
   return (
-    <section className="border-border bg-card rounded-xl border p-5">
+    <section className="border-border bg-card surface rounded-xl border p-5">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-semibold">{title}</h2>
         {action}
@@ -461,7 +472,7 @@ async function PainelPiloto({ userId }: { userId: string }) {
       </div>
 
       {/* Rank */}
-      <section className="border-primary bg-card rounded-xl border border-l-3 p-5">
+      <section className="border-primary bg-card surface rounded-xl border border-l-3 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-muted-foreground text-[13px]">Rank Sponsas</p>
@@ -493,8 +504,8 @@ async function PainelPiloto({ userId }: { userId: string }) {
           </div>
           <span className="bg-muted mt-1.5 block h-2.5 overflow-hidden rounded-full">
             <span
-              className="bg-primary block h-full rounded-full"
-              style={{ width: `${prog.pct}%` }}
+              className="bar-fill bg-primary block h-full rounded-full"
+              style={{ "--w": `${prog.pct}%` } as React.CSSProperties}
             />
           </span>
           {prog.nextTier && (
@@ -552,7 +563,7 @@ async function PainelPiloto({ userId }: { userId: string }) {
       </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Valor contratado / mês" value={formatBRL(receita)} />
+        <Kpi label="Valor contratado / mês" value={receita} money />
         <Kpi label="Patrocinadores ativos" value={ativos.length} />
         <Kpi
           label="Entregas em aberto"
@@ -742,7 +753,7 @@ async function PainelEmpresa({ userId }: { userId: string }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Valor contratado / mês" value={formatBRL(investimento)} />
+        <Kpi label="Valor contratado / mês" value={investimento} money />
         <Kpi label="Pilotos patrocinados" value={ativos.length} />
         <Kpi
           label="Oportunidades abertas"

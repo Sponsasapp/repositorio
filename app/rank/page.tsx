@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrophyIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { tierInfo } from "@/lib/rank";
 import {
@@ -10,6 +11,7 @@ import {
   pickPrimaryModality,
 } from "@/lib/sports";
 import { AppShell } from "@/components/app-shell";
+import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
 import { cn } from "@/lib/utils";
 import { PARTICIPANT, publicPath } from "@/lib/participant-types";
@@ -217,7 +219,7 @@ export default async function RankPage({
           </p>
         )}
 
-        <ol className="mt-6 flex flex-col divide-y">
+        <ol className="stagger mt-6 flex flex-col divide-y">
           {entries.map(({ a, mod }, i) => {
             const pos = i + 1;
             const tier = tierInfo(mod.rank_tier);
@@ -287,11 +289,12 @@ export default async function RankPage({
         </ol>
 
         {entries.length === 0 && (
-          <p className="text-muted-foreground mt-8 text-sm">
-            Ainda não há pilotos rankeados
-            {modLabel ? ` em ${modLabel.label}` : ""}. O rank é calculado
-            conforme os pilotos completam o perfil e recebem patrocínios.
-          </p>
+          <EmptyState
+            icon={TrophyIcon}
+            title={`Pódio livre${modLabel ? ` em ${modLabel.label}` : ""}`}
+            text="Ninguém pontuou ainda. Completar o perfil, fechar patrocínio e entregar no prazo dão pontos — quem começar agora larga na frente."
+            actions={[{ label: "Criar perfil de piloto", href: "/cadastro?tipo=piloto" }]}
+          />
         )}
 
         {noRank.length > 0 && (
@@ -381,7 +384,7 @@ async function SponseeRank({ type }: { type: ProfileType }) {
 
         <CatChips active={meta.urlList} />
 
-        <ol className="mt-6 flex flex-col divide-y">
+        <ol className="stagger mt-6 flex flex-col divide-y">
           {ranked.map(({ p, r }, i) => {
             const tier = tierInfo(r.tier);
             const local = [p.city, p.state].filter(Boolean).join(", ");
@@ -423,10 +426,11 @@ async function SponseeRank({ type }: { type: ProfileType }) {
         </ol>
 
         {ranked.length === 0 && (
-          <p className="text-muted-foreground mt-8 text-sm">
-            Ainda não há {meta.labelPlural.toLowerCase()} no rank. A pontuação
-            entra conforme completam o perfil e fecham patrocínios.
-          </p>
+          <EmptyState
+            icon={TrophyIcon}
+            title={`Ainda não há ${meta.labelPlural.toLowerCase()} no rank`}
+            text="A pontuação entra conforme completam o perfil e fecham patrocínios."
+          />
         )}
 
         {semRank.length > 0 && (

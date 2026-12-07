@@ -15,6 +15,7 @@ import { PilotCard, type PilotCardData } from "@/components/pilot-card";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/marketing/eyebrow";
+import { LaunchIntro, INTRO_DECIDE_SCRIPT } from "@/components/marketing/launch-intro";
 import { cn } from "@/lib/utils";
 import type { RankTier } from "@/lib/types/database.types";
 
@@ -129,79 +130,75 @@ export default async function HomePage() {
 
   return (
     <main>
-      {/* Hero */}
-      <section>
-        <div className="mx-auto max-w-[1120px] px-6 pt-16 pb-20">
+      {/* decide antes da pintura se a abertura toca (1x por sessão) */}
+      <script dangerouslySetInnerHTML={{ __html: INTRO_DECIDE_SCRIPT }} />
+      <LaunchIntro />
+      {/* Hero — largada: a árvore acende, o verde dispara e o título "larga" */}
+      <section className="hero-atmosphere relative overflow-hidden">
+        <div className="mx-auto max-w-[1120px] px-6 pt-14 pb-20 md:pt-20">
           <div className="grid items-center gap-14 md:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <div className="reveal reveal-1">
-              <Eyebrow>
-                {athletes.length > 0
-                  ? `${athletes.length} pilotos com perfil ativo`
-                  : "Sponsorship made simple"}
-              </Eyebrow>
+            <div className="flex gap-5 md:gap-7">
+              <StartTree />
+              <div className="min-w-0">
+                <h1 className="launch text-[2.75rem] leading-[0.95] font-extrabold sm:text-6xl md:text-[4.25rem]">
+                  Patrocínio sem
+                  <br />
+                  <span className="text-gradient">mensagem no escuro.</span>
+                </h1>
+                <span
+                  aria-hidden="true"
+                  className="launch-streak via-primary mt-4 block h-[2px] w-2/3 origin-left bg-gradient-to-r from-transparent to-transparent"
+                />
+                <p className="launch launch-2 text-muted-foreground mt-4 max-w-md text-lg leading-relaxed">
+                  Pilotos organizam o perfil comercial e as entregas. Marcas
+                  encontram quem combina com elas e acompanham cada patrocínio
+                  num só lugar.
+                </p>
+
+                <ul className="launch launch-2 mt-6 flex flex-col gap-2.5">
+                  {[
+                    ["Perfil comercial", "resultados, redes e tabela de preços."],
+                    ["Rank Sponsas", "quem entrega no prazo sobe — e vale mais."],
+                    ["Entregas acompanhadas", "cada acordo vira um checklist com aprovação."],
+                  ].map(([t, d]) => (
+                    <li key={t} className="flex items-start gap-2.5 text-sm">
+                      <span className="bg-primary/15 text-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full">
+                        <CheckIcon className="size-3" strokeWidth={3} />
+                      </span>
+                      <span className="text-muted-foreground">
+                        <span className="text-foreground font-semibold">{t}:</span>{" "}
+                        {d}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="launch launch-3 mt-8 flex flex-wrap gap-3">
+                  <Button asChild size="lg">
+                    <Link href="/cadastro?tipo=piloto">Criar perfil de piloto</Link>
+                  </Button>
+                  <Button asChild size="lg" variant="outline">
+                    <Link href="/para-empresas">Sou uma empresa</Link>
+                  </Button>
+                </div>
+                {athletes.length > 0 && (
+                  <p className="launch launch-3 text-muted-foreground mt-4 text-xs">
+                    <span className="text-foreground num font-semibold">
+                      {athletes.length}
+                    </span>{" "}
+                    pilotos com perfil ativo
+                  </p>
+                )}
+              </div>
             </div>
-            <h1 className="reveal reveal-2 mt-4 text-5xl font-extrabold md:text-6xl">
-              Patrocínio sem
-              <br />
-              <span className="text-gradient">mensagem no escuro.</span>
-            </h1>
-            <p className="reveal reveal-3 text-muted-foreground mt-6 max-w-md text-lg leading-relaxed">
-              Pilotos organizam seu perfil comercial e suas entregas. Marcas
-              encontram quem combina com elas e acompanham cada patrocínio num
-              só lugar.
-            </p>
 
-            <ul className="reveal reveal-4 mt-7 flex flex-col gap-3">
-              {[
-                [
-                  "Perfil comercial de verdade",
-                  "resultados, redes, entregas e uma tabela de preços — não um print de DM.",
-                ],
-                [
-                  "Rank Sponsas",
-                  "quem entrega no prazo e cresce sobe de rank — isso guia o valor do patrocínio.",
-                ],
-                [
-                  "Entregas acompanhadas",
-                  "cada acordo vira um checklist com comprovação e aprovação da marca.",
-                ],
-              ].map(([t, d]) => (
-                <li key={t} className="flex items-start gap-2.5 text-sm">
-                  <span className="bg-primary/15 text-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full">
-                    <CheckIcon className="size-3" strokeWidth={3} />
-                  </span>
-                  <span className="text-muted-foreground">
-                    <span className="text-foreground font-semibold">{t}:</span>{" "}
-                    {d}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="reveal reveal-5 border-primary/25 bg-primary/5 mt-7 max-w-md rounded-lg border px-4 py-3">
-              <p className="text-foreground text-xs font-semibold tracking-wide uppercase">
-                Monte o perfil e já apareça pras empresas certas
-              </p>
+            <div className="launch launch-3">
+              {top3.length > 0 ? (
+                <RankPodiumCard top3={top3} mes={MES} />
+              ) : (
+                <ExemploPatrocinio />
+              )}
             </div>
-
-            <div className="reveal reveal-5 mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/cadastro?tipo=piloto">Criar perfil de piloto</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/para-empresas">Sou uma empresa</Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="reveal reveal-5">
-            {top3.length > 0 ? (
-              <RankPodiumCard top3={top3} mes={MES} />
-            ) : (
-              <ExemploPatrocinio />
-            )}
-          </div>
           </div>
         </div>
       </section>
@@ -307,64 +304,64 @@ export default async function HomePage() {
       {/* Como funciona */}
       <section className="section-bege border-border border-t">
         <div className="mx-auto max-w-[1120px] px-6 py-20">
-          <Eyebrow>Simples assim</Eyebrow>
-          <h2 className="mt-3 max-w-xl text-4xl">Como funciona</h2>
+          <div className="flex flex-col items-center text-center">
+          <Eyebrow>Da largada à bandeirada</Eyebrow>
+          <h2 className="mt-3 max-w-xl text-4xl md:text-5xl">Como funciona</h2>
           <p className="text-muted-foreground mt-3 max-w-xl">
             Três passos para sair da conversa informal e chegar a um
             patrocínio com entregas combinadas e acompanhadas.
           </p>
-          <div className="mt-12 grid gap-7 md:grid-cols-3">
-            {[
-              {
-                icon: UserRoundPlusIcon,
-                t: "Monte seu perfil",
-                d: "Resultados, categoria, redes sociais e o tipo de entrega que você oferece a um patrocinador.",
-                badge: "bg-primary/15 text-primary",
-                border: "hover:border-primary/40",
-              },
-              {
-                icon: SearchIcon,
-                t: "Encontre ou seja encontrado",
-                d: "Candidate-se a oportunidades de marcas ou receba propostas diretas — em dinheiro, permuta ou os dois.",
-                badge: "bg-success-soft text-success",
-                border: "hover:border-success/40",
-              },
-              {
-                icon: PackageCheckIcon,
-                t: "Acompanhe as entregas",
-                d: "Cada patrocínio fechado vira uma lista de entregas, com comprovação e aprovação num só lugar.",
-                badge: "bg-amber-500/15 text-amber-500",
-                border: "hover:border-amber-500/40",
-              },
-            ].map(({ icon: Icon, t, d, badge, border }, i) => (
-              <div key={t} className={`reveal reveal-${i + 1} relative`}>
-                {i < 2 && (
-                  <ArrowRightIcon
-                    className="text-primary animate-nudge absolute top-9 -right-10 z-10 hidden size-6 md:block"
-                    style={{ animationDelay: `${i * 0.35}s` }}
-                    aria-hidden="true"
-                  />
-                )}
-                <div
-                  className={`border-border bg-card flex h-full flex-col rounded-xl border p-6 transition-all duration-300 hover:-translate-y-1 ${border}`}
-                >
-                  <div
-                    className={`flex size-14 items-center justify-center rounded-full ${badge}`}
-                  >
-                    <Icon className="size-7" strokeWidth={1.75} />
-                  </div>
-                  <span className="text-muted-foreground mt-5 block text-xs font-semibold tracking-wide uppercase">
-                    Passo {i + 1}
-                  </span>
-                  <h3 className="mt-1 text-xl font-semibold">{t}</h3>
-                  <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                    {d}
-                  </p>
-                </div>
-              </div>
-            ))}
           </div>
-          <div className="mt-8">
+          {/* Pista: a faixa enche e o "carro" anda enquanto a seção passa
+              pela tela. Cada passo acende quando a faixa chega nele. */}
+          <div className="strip relative mt-14">
+            <div
+              aria-hidden="true"
+              className="absolute top-6 right-[16.66%] left-[16.66%] hidden h-1 md:block"
+            >
+              <div className="bg-muted absolute inset-0 rounded-full" />
+              <div className="strip-fill from-primary absolute inset-0 rounded-full bg-gradient-to-r to-[#ffb08c]" />
+              <div className="strip-car absolute top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <span className="bg-primary block size-3 rounded-full shadow-[0_0_18px_4px_rgba(255,90,31,0.7)]" />
+              </div>
+            </div>
+            <ol className="grid gap-10 md:grid-cols-3 md:gap-7">
+              {[
+                {
+                  icon: UserRoundPlusIcon,
+                  t: "Monte seu perfil",
+                  d: "Resultados, categoria, redes sociais e o tipo de entrega que você oferece a um patrocinador.",
+                },
+                {
+                  icon: SearchIcon,
+                  t: "Encontre ou seja encontrado",
+                  d: "Candidate-se a oportunidades de marcas ou receba propostas diretas — em dinheiro, permuta ou os dois.",
+                },
+                {
+                  icon: PackageCheckIcon,
+                  t: "Acompanhe as entregas",
+                  d: "Cada patrocínio fechado vira uma lista de entregas, com comprovação e aprovação num só lugar.",
+                },
+              ].map(({ icon: Icon, t, d }, i) => (
+                <li key={t} className="relative flex flex-col items-center text-center">
+                  <span
+                    data-n={i + 1}
+                    className="strip-node bg-primary text-primary-foreground ring-background relative z-10 flex size-12 items-center justify-center rounded-full font-[family-name:var(--font-heading)] text-xl font-bold ring-8"
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="bg-card surface border-border mt-6 flex w-full flex-1 flex-col items-center rounded-2xl border p-6">
+                    <Icon className="text-primary size-7" strokeWidth={1.75} />
+                    <h3 className="mt-3 text-2xl">{t}</h3>
+                    <p className="text-muted-foreground mt-2 max-w-xs text-sm leading-relaxed">
+                      {d}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="mt-10 text-center">
             <Link
               href="/como-funciona"
               className="text-foreground text-sm underline underline-offset-2"
@@ -403,10 +400,13 @@ export default async function HomePage() {
       )}
 
       {/* CTA final */}
-      <section className="cta-atmosphere bg-primary text-primary-foreground">
+      <section className="cta-atmosphere bg-primary text-primary-foreground relative overflow-hidden">
+        <div aria-hidden="true" className="overflow-hidden">
+          <div className="checkered checkered-track w-[calc(100%+280px)]" />
+        </div>
         <div className="mx-auto flex max-w-[1120px] flex-col items-start gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-3xl">Comece com o plano gratuito</h2>
+            <h2 className="text-4xl md:text-5xl">Comece com o plano gratuito</h2>
             <p className="mt-2 text-sm text-primary-foreground/80">
               Sem cartão. Suba para o PRO quando precisar de mais.
             </p>
@@ -498,12 +498,18 @@ function RankPodiumCard({
       <div className="relative mt-7 flex items-end justify-center gap-2">
         {order.map((r) => {
           const style = PODIUM_STYLE[r.place];
+          // sobe do 3º pro 1º, depois que o verde da largada acende
+          const delay = (3 - r.place) * 0.18;
           return (
             <Link
               key={r.id}
               href={`/p/${r.id}`}
               className="group flex flex-1 flex-col items-center gap-2"
             >
+              <div
+                className="podium-drop flex flex-col items-center gap-2"
+                style={{ "--d": `${delay}s` } as React.CSSProperties}
+              >
               <span className="text-base leading-none">{style.medal}</span>
               <Avatar
                 src={r.photo_url}
@@ -525,12 +531,14 @@ function RankPodiumCard({
                     .join(" · ")}
                 </p>
               </div>
+              </div>
               <div
                 className={cn(
-                  "w-full rounded-t-md bg-gradient-to-b",
+                  "pedestal w-full rounded-t-md bg-gradient-to-b",
                   style.pedestal,
                   style.pedestalBg,
                 )}
+                style={{ "--d": `${delay}s` } as React.CSSProperties}
               />
             </Link>
           );
@@ -548,6 +556,37 @@ function RankPodiumCard({
         Ver ranking completo
         <ArrowRightIcon className="size-3.5" />
       </Link>
+    </div>
+  );
+}
+
+/**
+ * Árvore de largada da arrancada: pré-stage, stage, âmbar e verde.
+ * As luzes acendem em sequência só no carregamento (CSS em globals.css).
+ */
+function StartTree() {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mt-2 flex shrink-0 gap-1 self-start rounded-2xl border border-white/10 bg-[#0a0f1c] px-1.5 py-2.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:gap-1.5 sm:px-2 sm:py-3"
+    >
+      {[0, 1].map((lane) => (
+        <div key={lane} className="flex flex-col items-center gap-1.5 sm:gap-2">
+          <span className="flex gap-0.5">
+            <span className="tree-light size-1.5 rounded-full sm:size-2" />
+            <span className="tree-light size-1.5 rounded-full sm:size-2" />
+          </span>
+          <span className="flex gap-0.5">
+            <span className="tree-light size-1.5 rounded-full sm:size-2" />
+            <span className="tree-light size-1.5 rounded-full sm:size-2" />
+          </span>
+          {[1, 2, 3].map((n) => (
+            <span key={n} className="tree-light size-3.5 rounded-full sm:size-5" />
+          ))}
+          <span data-l="go" className="tree-light size-3.5 rounded-full sm:size-5" />
+        </div>
+      ))}
+      <span className="absolute -bottom-10 left-1/2 h-10 w-px -translate-x-1/2 bg-gradient-to-b from-white/15 to-transparent" />
     </div>
   );
 }

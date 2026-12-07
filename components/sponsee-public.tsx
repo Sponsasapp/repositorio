@@ -314,8 +314,8 @@ function SponseeRankPanel({
       </div>
       <div className="bg-muted mt-3 h-2 overflow-hidden rounded-full">
         <div
-          className="bg-primary h-full rounded-full"
-          style={{ width: `${prog.pct}%` }}
+          className="bar-fill bg-primary h-full rounded-full"
+          style={{ "--w": `${prog.pct}%` } as React.CSSProperties}
         />
       </div>
       <p className="text-muted-foreground mt-2 text-xs">

@@ -91,18 +91,18 @@ export function CalendarIcon({ userId }: { userId: string }) {
         onClick={() => setOpen((v) => !v)}
         aria-label="Calendário"
         title="Calendário"
-        className="text-muted-foreground hover:bg-accent hover:text-foreground relative flex size-9 items-center justify-center rounded-md"
+        className="text-muted-foreground hover:bg-accent hover:text-foreground relative flex size-10 items-center justify-center rounded-md transition-colors"
       >
         <CalendarDaysIcon className="size-5" />
         {hoje.length > 0 && (
-          <span className="bg-primary border-background absolute top-1 right-1 size-2.5 rounded-full border-2" />
+          <span className="ping-dot bg-primary border-background absolute top-1.5 right-1.5 size-2.5 rounded-full border-2" />
         )}
       </button>
 
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="border-border bg-card absolute right-0 z-50 mt-2 w-72 max-w-[90vw] overflow-hidden rounded-lg border shadow-lg">
+          <div className="border-border bg-card animate-in fade-in-0 zoom-in-95 slide-in-from-top-1 absolute right-0 z-50 mt-2 w-72 max-w-[90vw] origin-top-right overflow-hidden rounded-xl border shadow-2xl duration-150">
             <div className="border-border flex items-center justify-between border-b px-4 py-3">
               <p className="text-sm font-semibold">Calendário</p>
               <Link

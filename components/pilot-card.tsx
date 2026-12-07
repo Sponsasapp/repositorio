@@ -4,6 +4,7 @@ import { formatCompact } from "@/lib/format";
 import { tierInfo } from "@/lib/rank";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/avatar";
+import { TiltCard } from "@/components/tilt-card";
 import type { RankTier } from "@/lib/types/database.types";
 
 export type PilotCardData = {
@@ -30,23 +31,23 @@ const TIER_CARD: Record<
   { border: string; header: string; text: string }
 > = {
   elite: {
-    border: "border-primary",
-    header: "bg-primary",
+    border: "border-primary/80",
+    header: "tier-elite tier-shine",
     text: "text-primary-foreground",
   },
   ouro: {
-    border: "border-amber-400",
-    header: "bg-amber-400",
+    border: "border-amber-400/80",
+    header: "tier-ouro tier-shine",
     text: "text-amber-950",
   },
   prata: {
-    border: "border-slate-300",
-    header: "bg-slate-300",
+    border: "border-slate-300/70",
+    header: "tier-prata tier-shine",
     text: "text-slate-800",
   },
   bronze: {
-    border: "border-orange-700",
-    header: "bg-orange-700",
+    border: "border-orange-700/80",
+    header: "tier-bronze tier-shine",
     text: "text-orange-50",
   },
   iniciante: {
@@ -65,10 +66,11 @@ export function PilotCard({ pilot }: { pilot: PilotCardData }) {
   const t = tierInfo(pilot.tier);
 
   return (
+    <TiltCard className="h-full">
     <Link
       href={`/p/${pilot.id}`}
       className={cn(
-        "group bg-card flex flex-col overflow-hidden rounded-2xl border-2 transition-transform hover:-translate-y-1 hover:shadow-lg",
+        "group bg-card surface flex h-full flex-col overflow-hidden rounded-2xl border-2 transition-shadow duration-300 hover:shadow-[0_30px_60px_-30px_rgba(255,90,31,0.45)]",
         style.border,
       )}
     >
@@ -104,6 +106,10 @@ export function PilotCard({ pilot }: { pilot: PilotCardData }) {
             <CarFrontIcon className="size-12 text-white/15" strokeWidth={1.5} />
           </div>
         )}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent"
+        />
         <Avatar
           src={pilot.photo_url}
           name={pilot.name}
@@ -128,6 +134,7 @@ export function PilotCard({ pilot }: { pilot: PilotCardData }) {
         </dl>
       </div>
     </Link>
+    </TiltCard>
   );
 }
 

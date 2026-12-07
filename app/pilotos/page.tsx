@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SlidersHorizontalIcon, ChevronDownIcon } from "lucide-react";
+import { SlidersHorizontalIcon, ChevronDownIcon, SearchXIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { BR_UF } from "@/lib/br";
 import { RANK_TIERS, RANK_TIER_ORDER } from "@/lib/rank";
 import { MODALITIES, modalityByValue, pickPrimaryModality } from "@/lib/sports";
 import { PilotCard, type PilotCardData } from "@/components/pilot-card";
 import { AppShell } from "@/components/app-shell";
+import { EmptyState } from "@/components/empty-state";
 import { cn } from "@/lib/utils";
 import type { RankTier } from "@/lib/types/database.types";
 
@@ -348,11 +349,21 @@ export default async function PilotosPage({
         </form>
 
         {pilots.length === 0 ? (
-          <p className="text-muted-foreground mt-12 text-sm">
-            Nenhum piloto encontrado. Tente afrouxar os filtros.
-          </p>
+          <EmptyState
+            icon={SearchXIcon}
+            title={hasFilters ? "Nenhum piloto com esses filtros" : "O grid ainda está vazio"}
+            text={
+              hasFilters
+                ? "Tente outra modalidade, tire o filtro de estado ou de seguidores."
+                : "Os pilotos aparecem aqui assim que montam o perfil. Se você corre, crie o seu e seja um dos primeiros que as marcas vão ver."
+            }
+            actions={[
+              ...(hasFilters ? [{ label: "Limpar filtros", href: "/pilotos" }] : []),
+              { label: "Criar perfil de piloto", href: "/cadastro?tipo=piloto" },
+            ]}
+          />
         ) : (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pilots.map((p) => (
               <PilotCard key={p.id} pilot={p} />
             ))}

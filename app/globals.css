@@ -340,3 +340,656 @@
   background: rgba(255, 176, 140, 0.07);
   border-color: rgba(255, 176, 140, 0.25);
 }
+
+/* ============================================================
+   REPAGINADA (dez/2026) — movimento e interação
+   Regra: o movimento responde ao usuário (navegar, abrir, clicar,
+   carregar). O único momento "sozinho" é a largada da home.
+   Curvas: --ease-out pra entrada, saída ~70% do tempo da entrada.
+   ============================================================ */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --stage: #ffb020; /* luz âmbar da árvore de largada */
+}
+
+/* números que mudam (KPI, pontos, valores) não "dançam" na largura */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Entrada da página a cada navegação (template.tsx / AppShell). Curta:
+   só pra mostrar que a tela mudou, sem atrasar a leitura. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.page-enter {
+  animation: page-enter 0.32s var(--ease-out) both;
+}
+
+/* Lista que chega: cada filho entra com um atraso pequeno. Atraso por posição (nth-child), teto em 10 itens pra não arrastar. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+.stagger > * {
+  animation: rise-in 0.42s var(--ease-out) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 45ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 90ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 135ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 180ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 225ms;
+}
+.stagger > :nth-child(7) {
+  animation-delay: 270ms;
+}
+.stagger > :nth-child(8) {
+  animation-delay: 315ms;
+}
+.stagger > :nth-child(9) {
+  animation-delay: 360ms;
+}
+.stagger > :nth-child(10) {
+  animation-delay: 405ms;
+}
+.stagger > :nth-child(n + 11) {
+  animation-delay: 450ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *,
+  .page-enter,
+  .bar-fill {
+    animation: none;
+  }
+}
+
+/* Barra de progresso que enche ao aparecer (rank, onboarding, cotas).
+   Largura final em --w. */
+@keyframes bar-fill {
+  from {
+    width: 0;
+  }
+}
+.bar-fill {
+  width: var(--w, 0%);
+  animation: bar-fill 0.9s var(--ease-out) 0.15s both;
+}
+
+/* Skeleton de carregamento (loading.tsx) */
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.skeleton {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    rgba(244, 243, 239, 0.05) 0%,
+    rgba(244, 243, 239, 0.11) 40%,
+    rgba(244, 243, 239, 0.05) 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Sino/ícone que chama atenção quando chega coisa nova */
+@keyframes ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+.ring-once {
+  animation: ring 0.9s var(--ease-in-out) 1;
+  transform-origin: 50% 10%;
+}
+@keyframes ping-dot {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.ping-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: ping-dot 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Indicador do item ativo do menu: barra laranja que "cresce" ao ativar */
+.nav-item {
+  position: relative;
+}
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 9999px;
+  background: var(--primary);
+  transform: translateY(-50%);
+  transition: height 0.28s var(--ease-out);
+}
+.nav-item[data-active="true"]::before {
+  height: 60%;
+}
+
+/* ------------------------------------------------------------
+   LARGADA — miniatura da árvore no hero da home. A sequência completa
+   (pré-stage, stage, âmbar, verde) toca na ABERTURA (launch-intro.tsx);
+   quando ela libera a página (.go no <html>), o verde daqui acende e o
+   título "larga" da esquerda com um rastro de velocidade. Sem .go
+   (JS quebrado), tudo aparece sozinho depois de ~4 s.
+   ------------------------------------------------------------ */
+.tree-light {
+  background: rgba(244, 243, 239, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(244, 243, 239, 0.1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A árvore pequena do hero fica no estado final da largada: verde aceso
+     assim que a página "larga" (classe .go no <html>, posta pela abertura). */
+  .tree-light {
+    transition:
+      background 0.15s linear,
+      box-shadow 0.15s linear;
+  }
+  :root.go .tree-light[data-l="go"] {
+    background: var(--success);
+    box-shadow:
+      0 0 0 1px var(--success),
+      0 0 28px 4px rgba(52, 211, 153, 0.6);
+  }
+  @keyframes launch {
+    0% {
+      opacity: 0;
+      transform: translateX(-60px) skewX(-8deg);
+      filter: blur(6px);
+    }
+    60% {
+      opacity: 1;
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .launch {
+    opacity: 0;
+    animation: launch 0.7s var(--ease-out) 4s forwards;
+  }
+  .launch-2 {
+    animation-delay: 4.12s;
+  }
+  .launch-3 {
+    animation-delay: 4.24s;
+  }
+  :root.go .launch {
+    animation-delay: 0.1s;
+  }
+  :root.go .launch-2 {
+    animation-delay: 0.22s;
+  }
+  :root.go .launch-3 {
+    animation-delay: 0.34s;
+  }
+  /* rastro que cruza a tela no "verde" */
+  @keyframes streak {
+    0% {
+      transform: translateX(-30%) scaleX(0.2);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(130%) scaleX(1);
+      opacity: 0;
+    }
+  }
+  .launch-streak {
+    animation: streak 0.9s var(--ease-out) 4s both;
+  }
+  :root.go .launch-streak {
+    animation-delay: 0.15s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-light[data-l="go"] {
+    background: var(--success);
+  }
+  .launch-streak {
+    display: none;
+  }
+}
+
+/* Foco de teclado sempre visível em links "soltos" */
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Evita que a barra de abas mobile cubra o fim do conteúdo */
+@media (max-width: 767px) {
+  .has-tabbar {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Luz de pista atrás do hero: um brilho laranja vindo do canto e um
+   piso de asfalto que escurece. Fica na <section> de largura cheia
+   (nunca junto do max-w — ver lição no histórico do projeto). */
+.hero-atmosphere {
+  isolation: isolate;
+}
+.hero-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(255, 90, 31, 0.16), transparent 60%),
+    radial-gradient(700px 400px at 0% 110%, rgba(52, 211, 153, 0.06), transparent 60%),
+    linear-gradient(180deg, transparent 60%, rgba(10, 15, 28, 0.6));
+  pointer-events: none;
+}
+
+/* ============================================================
+   REPAGINADA — fase 2: material e cor
+   ============================================================ */
+
+/* Textura de asfalto: ruído fino sobre o site inteiro. Tira o "chapado
+   digital" do navy sem mudar a cor. Fixo, não rola, não pega clique. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media print {
+  body::before {
+    display: none;
+  }
+}
+
+/* Superfície elevada: luz fina na borda de cima + sombra longa e macia
+   embaixo — o cartão parece uma peça, não um retângulo pintado. */
+.surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+}
+
+/* Metal do tier: degradê com brilho que cruza no hover do card. */
+.tier-elite {
+  background: linear-gradient(115deg, #ff5a1f 0%, #ff8a4f 45%, #ff5a1f 70%, #c93d0c 100%);
+}
+.tier-ouro {
+  background: linear-gradient(115deg, #f5b631 0%, #ffe39a 42%, #f2b02a 62%, #b77a0c 100%);
+}
+.tier-prata {
+  background: linear-gradient(115deg, #b9c2d3 0%, #f2f5fa 42%, #c3cbd9 62%, #8590a6 100%);
+}
+.tier-bronze {
+  background: linear-gradient(115deg, #b0581f 0%, #e39a62 42%, #b5602a 62%, #7a3a12 100%);
+}
+.tier-shine {
+  position: relative;
+  overflow: hidden;
+}
+.tier-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .tier-shine::after {
+    transition: transform 0.8s var(--ease-out);
+    transform: translateX(120%);
+  }
+}
+
+/* Carta que inclina seguindo o ponteiro (components/tilt-card.tsx). */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--lift, 0px));
+  transition: transform 0.5s var(--ease-out);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt[data-active="true"] {
+  transition: transform 0.08s linear;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+  background: radial-gradient(
+    420px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.16),
+    transparent 45%
+  );
+  mix-blend-mode: soft-light;
+}
+.tilt[data-active="true"] .tilt-glare {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------
+   PISTA do "Como funciona": a faixa enche conforme a seção passa
+   pela tela (scroll-driven, sem JS). Navegador sem suporte mostra
+   a faixa cheia — nunca fica pela metade.
+   ------------------------------------------------------------ */
+.strip-fill {
+  transform-origin: left center;
+}
+.strip-car {
+  left: 100%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes strip-fill {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    @keyframes strip-car {
+      from {
+        left: 0%;
+      }
+      to {
+        left: 100%;
+      }
+    }
+    @keyframes strip-node {
+      from {
+        background: var(--muted);
+        color: var(--muted-foreground);
+        box-shadow: none;
+      }
+      to {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 0 0 0 6px rgba(255, 90, 31, 0.18);
+      }
+    }
+    .strip {
+      view-timeline: --strip block;
+    }
+    .strip-fill {
+      animation: strip-fill linear both;
+      animation-timeline: --strip;
+      animation-range: entry 60% cover 55%;
+    }
+    .strip-car {
+      animation: strip-car linear both;
+      animation-timeline: --strip;
+      animation-range: entry 60% cover 55%;
+    }
+    .strip-node {
+      animation: strip-node linear both;
+      animation-timeline: --strip;
+    }
+    .strip-node[data-n="1"] {
+      animation-range: entry 55% entry 65%;
+    }
+    .strip-node[data-n="2"] {
+      animation-range: entry 95% cover 30%;
+    }
+    .strip-node[data-n="3"] {
+      animation-range: cover 45% cover 55%;
+    }
+  }
+}
+
+/* Pódio: os degraus sobem depois da largada; avatares caem no lugar. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pedestal-up {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .pedestal {
+    transform-origin: bottom;
+    animation: pedestal-up 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--d, 0s) + 4.2s);
+  }
+  :root.go .pedestal {
+    animation-delay: calc(var(--d, 0s) + 0.45s);
+  }
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.9);
+    }
+  }
+  .podium-drop {
+    animation: drop-in 0.55s var(--ease-out) both;
+    animation-delay: calc(var(--d, 0s) + 4.55s);
+  }
+  :root.go .podium-drop {
+    animation-delay: calc(var(--d, 0s) + 0.8s);
+  }
+}
+
+/* Bandeirada: faixa xadrez no topo do CTA final, correndo devagar
+   conforme a página rola (scroll-driven). */
+.checkered {
+  height: 14px;
+  background-color: var(--navy);
+  background-image:
+    linear-gradient(45deg, #f4f3ef 25%, transparent 25%),
+    linear-gradient(-45deg, #f4f3ef 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f4f3ef 75%),
+    linear-gradient(-45deg, transparent 75%, #f4f3ef 75%);
+  background-size: 14px 14px;
+  background-position:
+    0 0,
+    0 7px,
+    7px -7px,
+    -7px 0;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes checkered-run {
+      to {
+        translate: -280px 0;
+      }
+    }
+    .checkered-track {
+      animation: checkered-run linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* ------------------------------------------------------------
+   ABERTURA da home (components/marketing/launch-intro.tsx)
+   ------------------------------------------------------------ */
+.launch-intro {
+  display: none;
+}
+:root[data-intro="play"] .launch-intro {
+  display: flex;
+}
+:root[data-intro="play"] body {
+  overflow: hidden;
+}
+.intro-bulb {
+  background: rgba(244, 243, 239, 0.06);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(244, 243, 239, 0.08);
+  transition:
+    background 0.25s ease-out,
+    box-shadow 0.25s ease-out;
+}
+.intro-bulb[data-on="true"] {
+  transition-duration: 0.06s;
+}
+.intro-bulb[data-color="white"][data-on="true"] {
+  background: radial-gradient(circle at 35% 30%, #fff, #eef1ff 55%, #c9d2ff);
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 18px 3px rgba(230, 236, 255, 0.75);
+}
+.intro-bulb[data-color="amber"][data-on="true"] {
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffb020 50%, #e08a00);
+  box-shadow:
+    0 0 0 1px #ffb020,
+    0 0 34px 6px rgba(255, 176, 32, 0.6);
+}
+.intro-bulb[data-color="green"][data-on="true"] {
+  background: radial-gradient(circle at 35% 30%, #d9fff0, #34d399 50%, #0f9f6b);
+  box-shadow:
+    0 0 0 1px #34d399,
+    0 0 44px 10px rgba(52, 211, 153, 0.6);
+}
+@keyframes intro-label-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px) skewX(-10deg);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.intro-label {
+  animation: intro-label-in 0.28s var(--ease-out) both;
+}
+@keyframes intro-exit {
+  to {
+    transform: translateY(-100%);
+  }
+}
+.launch-intro-exit {
+  animation: intro-exit 0.7s var(--ease-in-out) forwards;
+}
+@keyframes intro-tree-exit {
+  to {
+    transform: translateY(-30px) scale(0.92);
+    opacity: 0.4;
+  }
+}
+.launch-intro-exit .intro-tree {
+  animation: intro-tree-exit 0.7s var(--ease-in-out) forwards;
+}
+
+/* ------------------------------------------------------------
+   PINHEIRINHO DE CARREGAMENTO (components/route-loader.tsx)
+   Aparece só quando a troca de página demora; segura no "Espera"
+   (amarelas pulsando) até a página chegar, aí verde e sai.
+   ------------------------------------------------------------ */
+@keyframes route-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+.route-loader {
+  animation: route-loader-in 0.25s var(--ease-out) both;
+}
+@keyframes route-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+.route-loader-panel {
+  animation: route-panel-in 0.35s var(--ease-out) both;
+}
+@keyframes route-loader-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes route-panel-out {
+  to {
+    transform: translateY(-40px) scale(0.94);
+    opacity: 0;
+  }
+}
+.route-loader-exit {
+  animation: route-loader-out 0.45s var(--ease-in-out) forwards;
+}
+.route-loader-exit .route-loader-panel {
+  animation: route-panel-out 0.45s var(--ease-in-out) forwards;
+}
+/* amarelas descem em cascata e ficam "respirando" enquanto espera */
+.tree-wait .intro-tree > div > :nth-child(4) {
+  transition-delay: 0s;
+}
+.tree-wait .intro-tree > div > :nth-child(5) {
+  transition-delay: 0.14s;
+}
+.tree-wait .intro-tree > div > :nth-child(6) {
+  transition-delay: 0.28s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes amber-breathe {
+    50% {
+      box-shadow:
+        0 0 0 1px #ffb020,
+        0 0 14px 2px rgba(255, 176, 32, 0.35);
+      filter: brightness(0.82);
+    }
+  }
+  .tree-wait .intro-bulb[data-color="amber"][data-on="true"] {
+    animation: amber-breathe 1.1s ease-in-out 0.6s infinite;
+  }
+}

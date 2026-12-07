@@ -59,7 +59,7 @@ export function SiteHeader({ isLoggedIn }: { isLoggedIn: boolean }) {
       <div className="mx-auto flex max-w-[1120px] items-center justify-between px-6 py-5">
         <LogoLink className="text-xl" />
 
-        <nav className="hidden gap-8 text-sm font-medium md:flex">
+        <nav className="hidden gap-6 text-sm font-medium whitespace-nowrap lg:flex lg:gap-8">
           {NAV.slice(0, 4).map((n) => (
             <Link
               key={n.href}
@@ -107,7 +107,7 @@ export function SiteHeader({ isLoggedIn }: { isLoggedIn: boolean }) {
             type="button"
             onClick={() => setOpen(true)}
             aria-label="Abrir menu"
-            className="text-foreground flex size-9 items-center justify-center rounded-md md:hidden"
+            className="text-foreground flex size-9 items-center justify-center rounded-md lg:hidden"
           >
             <MenuIcon className="size-5" />
           </button>
@@ -115,7 +115,7 @@ export function SiteHeader({ isLoggedIn }: { isLoggedIn: boolean }) {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setOpen(false)}

@@ -34,11 +34,11 @@ export function MessageIcon({ userId }: { userId: string }) {
       href="/mensagens"
       aria-label={unread > 0 ? `Mensagens (${unread} não lidas)` : "Mensagens"}
       title="Mensagens"
-      className="text-muted-foreground hover:bg-accent hover:text-foreground relative flex size-9 items-center justify-center rounded-md"
+      className="text-muted-foreground hover:bg-accent hover:text-foreground relative flex size-10 items-center justify-center rounded-md transition-colors"
     >
       <MessageCircleIcon className="size-5" />
       {unread > 0 && (
-        <span className="bg-primary border-background absolute top-1 right-1 size-2.5 rounded-full border-2" />
+        <span className="ping-dot bg-primary border-background absolute top-1.5 right-1.5 size-2.5 rounded-full border-2" />
       )}
     </Link>
   );

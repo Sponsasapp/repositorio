@@ -3,15 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, LayersIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SPORTS, type Sport } from "@/lib/sports";
 
 /**
- * Menu "Esportes" da barra lateral (fundo navy).
- * Só Automobilismo abre em modalidades; a modalidade ativa (via ?modalidade=)
- * revela os atalhos Pilotos / Empresas. Os outros esportes aparecem como
- * "em breve" até ganharem suas seções.
+ * "Por esporte" da barra lateral (fundo navy). Fechado por padrão pra não
+ * empurrar o menu; abre sozinho quando há uma modalidade ativa (?modalidade=).
+ * A modalidade ativa revela os atalhos Pilotos / Empresas. Os outros
+ * esportes aparecem como "em breve".
  */
 export function SportNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -19,25 +19,34 @@ export function SportNav({ onNavigate }: { onNavigate?: () => void }) {
   const onListing = pathname === "/pilotos" || pathname === "/empresas";
   const activeModality = onListing ? searchParams.get("modalidade") : null;
 
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(Boolean(activeModality));
 
   return (
     <div>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-1 rounded-md px-3 py-2 text-sm font-semibold text-white/80 hover:text-white"
+        aria-expanded={open}
+        className="group flex w-full items-center gap-2.5 rounded-md py-2 pr-3 pl-3 text-sm text-white/60 transition-colors hover:bg-white/[0.04] hover:text-white"
       >
-        {open ? (
-          <ChevronDownIcon className="size-3.5" />
-        ) : (
-          <ChevronRightIcon className="size-3.5" />
-        )}
-        Esportes
+        <LayersIcon className="size-4 shrink-0 text-white/40 group-hover:text-white/80" strokeWidth={1.9} />
+        <span className="flex-1 text-left">Por esporte</span>
+        <ChevronRightIcon
+          className={cn(
+            "size-3.5 text-white/40 transition-transform duration-200",
+            open && "rotate-90",
+          )}
+        />
       </button>
 
-      {open && (
-        <div className="flex flex-col gap-0.5">
+      {/* grid-rows 0fr→1fr = abre/fecha com altura animada, sem medir em JS */}
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="flex flex-col gap-0.5 overflow-hidden">
           {SPORTS.map((sport) =>
             sport.available ? (
               <SportGroup
@@ -52,17 +61,18 @@ export function SportNav({ onNavigate }: { onNavigate?: () => void }) {
                 key={sport.slug}
                 href={`/esportes/${sport.slug}`}
                 onClick={onNavigate}
-                className="flex items-center gap-1.5 rounded-md py-1.5 pr-3 pl-8 text-sm text-white/40 hover:text-white/70"
+                tabIndex={open ? undefined : -1}
+                className="flex items-center gap-1.5 rounded-md py-1.5 pr-3 pl-9 text-sm text-white/35 hover:text-white/70"
               >
                 <span className="truncate">{sport.label}</span>
-                <span className="ml-auto shrink-0 text-[9px] uppercase">
+                <span className="ml-auto shrink-0 text-[10px] text-white/30">
                   em breve
                 </span>
               </Link>
             ),
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -78,62 +88,48 @@ function SportGroup({
   pathname: string;
   onNavigate?: () => void;
 }) {
-  const [open, setOpen] = useState(true);
-
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-1 rounded-md py-1.5 pr-3 pl-6 text-sm font-medium text-white/70 hover:text-white"
-      >
-        {open ? (
-          <ChevronDownIcon className="size-3" />
-        ) : (
-          <ChevronRightIcon className="size-3" />
-        )}
+      <p className="py-1.5 pr-3 pl-9 text-sm font-medium text-white/70">
         {sport.label}
-      </button>
-
-      {open && (
-        <div className="flex flex-col gap-0.5">
-          {sport.modalities.map((m) => {
-            const isActive = activeModality === m.value;
-            return (
-              <div key={m.slug}>
-                <Link
-                  href={`/pilotos?modalidade=${encodeURIComponent(m.value)}`}
-                  onClick={onNavigate}
-                  className={cn(
-                    "block rounded-md py-1.5 pr-3 pl-11 text-sm transition-colors",
-                    isActive
-                      ? "font-medium text-white"
-                      : "text-white/55 hover:text-white",
-                  )}
-                >
-                  {m.label}
-                </Link>
-                {isActive && (
-                  <div className="flex flex-col gap-0.5">
-                    <SubLink
-                      href={`/pilotos?modalidade=${encodeURIComponent(m.value)}`}
-                      label="Pilotos"
-                      active={pathname === "/pilotos"}
-                      onNavigate={onNavigate}
-                    />
-                    <SubLink
-                      href={`/empresas?modalidade=${encodeURIComponent(m.value)}`}
-                      label="Empresas"
-                      active={pathname === "/empresas"}
-                      onNavigate={onNavigate}
-                    />
-                  </div>
+      </p>
+      <div className="flex flex-col gap-0.5">
+        {sport.modalities.map((m) => {
+          const isActive = activeModality === m.value;
+          return (
+            <div key={m.slug}>
+              <Link
+                href={`/pilotos?modalidade=${encodeURIComponent(m.value)}`}
+                onClick={onNavigate}
+                className={cn(
+                  "block rounded-md py-1.5 pr-3 pl-12 text-sm transition-colors",
+                  isActive
+                    ? "text-primary font-medium"
+                    : "text-white/55 hover:text-white",
                 )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+              >
+                {m.label}
+              </Link>
+              {isActive && (
+                <div className="flex flex-col gap-0.5">
+                  <SubLink
+                    href={`/pilotos?modalidade=${encodeURIComponent(m.value)}`}
+                    label="Pilotos"
+                    active={pathname === "/pilotos"}
+                    onNavigate={onNavigate}
+                  />
+                  <SubLink
+                    href={`/empresas?modalidade=${encodeURIComponent(m.value)}`}
+                    label="Empresas"
+                    active={pathname === "/empresas"}
+                    onNavigate={onNavigate}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -154,10 +150,8 @@ function SubLink({
       href={href}
       onClick={onNavigate}
       className={cn(
-        "block rounded-md py-1.5 pr-3 pl-[60px] text-[13px] transition-colors",
-        active
-          ? "bg-white/10 font-medium text-white"
-          : "text-white/50 hover:text-white",
+        "block rounded-md py-1 pr-3 pl-15 text-[13px] transition-colors",
+        active ? "font-medium text-white" : "text-white/45 hover:text-white",
       )}
     >
       {label}

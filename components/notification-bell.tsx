@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BellIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -59,6 +59,17 @@ export function NotificationBell({ userId }: { userId: string }) {
 
   const unread = items.filter((n) => !n.read_at).length;
 
+  // Sacode o sino quando chega notificação nova (não no primeiro load).
+  const prevUnread = useRef<number | null>(null);
+  const [ringKey, setRingKey] = useState(0);
+  useEffect(() => {
+    if (!loaded) return;
+    if (prevUnread.current !== null && unread > prevUnread.current) {
+      setRingKey((k) => k + 1);
+    }
+    prevUnread.current = unread;
+  }, [unread, loaded]);
+
   async function toggle() {
     const next = !open;
     setOpen(next);
@@ -83,18 +94,18 @@ export function NotificationBell({ userId }: { userId: string }) {
         type="button"
         onClick={toggle}
         aria-label="Notificações"
-        className="text-muted-foreground hover:bg-accent hover:text-foreground relative flex size-9 items-center justify-center rounded-md"
+        className="text-muted-foreground hover:bg-accent hover:text-foreground relative flex size-10 items-center justify-center rounded-md transition-colors"
       >
-        <BellIcon className="size-5" />
+        <BellIcon key={ringKey} className={cn("size-5", ringKey > 0 && "ring-once")} />
         {unread > 0 && (
-          <span className="bg-primary border-background absolute top-1 right-1 size-2.5 rounded-full border-2" />
+          <span className="ping-dot bg-primary border-background absolute top-1.5 right-1.5 size-2.5 rounded-full border-2" />
         )}
       </button>
 
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="border-border bg-card absolute right-0 z-50 mt-2 w-80 max-w-[90vw] overflow-hidden rounded-lg border shadow-lg">
+          <div className="border-border bg-card animate-in fade-in-0 zoom-in-95 slide-in-from-top-1 absolute right-0 z-50 mt-2 w-80 max-w-[90vw] origin-top-right overflow-hidden rounded-xl border shadow-2xl duration-150">
             <div className="border-border border-b px-4 py-3">
               <p className="text-sm font-semibold">Notificações</p>
             </div>

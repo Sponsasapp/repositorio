@@ -35,8 +35,8 @@ export function OnboardingChecklist({
       </div>
       <span className="bg-muted mt-3 block h-2 overflow-hidden rounded-full">
         <span
-          className="bg-primary block h-full rounded-full transition-all"
-          style={{ width: `${pct}%` }}
+          className="bar-fill bg-primary block h-full rounded-full"
+          style={{ "--w": `${pct}%` } as React.CSSProperties}
         />
       </span>
 

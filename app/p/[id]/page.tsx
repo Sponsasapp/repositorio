@@ -357,8 +357,8 @@ export default async function PerfilPublicoPage({
                   </div>
                   <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/10">
                     <span
-                      className="bg-primary block h-full rounded-full"
-                      style={{ width: `${rankProg.pct}%` }}
+                      className="bar-fill bg-primary block h-full rounded-full"
+                      style={{ "--w": `${rankProg.pct}%` } as React.CSSProperties}
                     />
                   </span>
                 </div>
