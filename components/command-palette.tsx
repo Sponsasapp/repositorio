@@ -94,7 +94,7 @@ export function CommandPalette({ profileType }: { profileType: ProfileType }) {
   function go(item: Item | undefined) {
     if (!item) return;
     onOpenChange(false);
-    if (item.href !== window.location.pathname) startRouteLoader();
+    if (item.href !== window.location.pathname && item.href !== "/") startRouteLoader();
     router.push(item.href);
   }
 

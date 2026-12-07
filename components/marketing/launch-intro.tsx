@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { StartTreeDisplay } from "@/components/start-tree";
 
@@ -11,12 +11,12 @@ import { StartTreeDisplay } from "@/components/start-tree";
  *   amarelas descem em cascata ("Espera") → verde ("Vai!") →
  *   a abertura sai pra cima e a home larga por baixo.
  *
- * Toca 1x por sessão. Clique/tecla pula. Quem pede "reduzir movimento"
- * nem vê. O script inline decide ANTES da pintura (sem piscar a
- * abertura em quem já viu); o CSS só mostra com html[data-intro=play].
+ * Toca TODA vez que a home abre (pedido do dono), inclusive voltando
+ * pelo menu/logo. Clique/tecla pula. Quem pede "reduzir movimento" nem
+ * vê. O script inline marca html[data-intro=play] antes da primeira
+ * pintura; em navegação interna o useLayoutEffect faz o mesmo antes de
+ * pintar. A home fica pausada (sem .go) até a abertura liberar.
  */
-
-const KEY = "sponsas:intro";
 
 // fase → o que está aceso
 type Phase =
@@ -30,15 +30,16 @@ type Phase =
   | "exit"
   | "done";
 
+// ~4,7 s do começo até a home aparecer — devagar o bastante pra ler
 const TIMELINE: [Phase, number][] = [
-  ["prestage", 350],
-  ["stage", 1000],
-  ["amber1", 1650],
-  ["amber2", 1800],
-  ["amber3", 1950],
-  ["go", 2450],
-  ["exit", 2850],
-  ["done", 3550],
+  ["prestage", 500],
+  ["stage", 1300],
+  ["amber1", 2100],
+  ["amber2", 2350],
+  ["amber3", 2600],
+  ["go", 3250],
+  ["exit", 3950],
+  ["done", 4700],
 ];
 
 const LABEL: Partial<Record<Phase, string>> = {
@@ -54,12 +55,20 @@ const LABEL: Partial<Record<Phase, string>> = {
 const ORDER: Phase[] = ["off", "prestage", "stage", "amber1", "amber2", "amber3", "go", "exit", "done"];
 const reached = (p: Phase, target: Phase) => ORDER.indexOf(p) >= ORDER.indexOf(target);
 
-/** Roda antes da pintura: decide se a abertura toca. */
-export const INTRO_DECIDE_SCRIPT = `(function(){try{var d=document.documentElement;var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.intro=(r||sessionStorage.getItem('${KEY}'))?'skip':'play';}catch(e){document.documentElement.dataset.intro='skip';}})();`;
+/**
+ * Roda antes da primeira pintura: decide se a abertura toca e tira o
+ * .go (home pausada). Rede de segurança: se o JS do React não subir,
+ * libera a home sozinho em 7 s.
+ */
+export const INTRO_DECIDE_SCRIPT = `(function(){var d=document.documentElement;try{var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.intro=r?'skip':'play';if(!r)d.classList.remove('go');}catch(e){d.dataset.intro='skip';}setTimeout(function(){d.classList.add('go');if(d.dataset.intro==='play')d.dataset.intro='skip';},7000);})();`;
+
+// useLayoutEffect só existe no navegador; no servidor vira no-op
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function LaunchIntro() {
   const [phase, setPhase] = useState<Phase>("off");
   const timers = useRef<number[]>([]);
+  const mounted = useRef(false);
 
   const release = useCallback(() => {
     document.documentElement.classList.add("go");
@@ -78,15 +87,26 @@ export function LaunchIntro() {
     );
   }, [release]);
 
+  // Antes de pintar: decide tocar ou não (vale também pra navegação interna)
+  useIsoLayoutEffect(() => {
+    const root = document.documentElement;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      root.dataset.intro = "skip";
+      root.classList.add("go");
+      return;
+    }
+    root.dataset.intro = "play";
+    root.classList.remove("go");
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
+    mounted.current = true;
     if (root.dataset.intro !== "play") {
       release();
       return;
     }
-    try {
-      sessionStorage.setItem(KEY, "1");
-    } catch {}
 
     for (const [p, at] of TIMELINE) {
       timers.current.push(
@@ -104,6 +124,15 @@ export function LaunchIntro() {
     return () => {
       list.forEach(clearTimeout);
       window.removeEventListener("keydown", skip);
+      // saiu da home no meio da abertura: nunca deixar a tela travada.
+      // Adiado 1 tick: no modo estrito do React (dev) o efeito desmonta e
+      // remonta na hora — aí ele já voltou e não deve liberar nada.
+      mounted.current = false;
+      window.setTimeout(() => {
+        if (mounted.current) return;
+        root.dataset.intro = "skip";
+        root.classList.add("go");
+      }, 0);
     };
   }, [finish, release]);
 

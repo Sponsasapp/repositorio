@@ -59,6 +59,8 @@ function isInternalNavClick(e: MouseEvent): boolean {
   if (url.origin !== location.origin) return false;
   // mesma página (ou só âncora) não navega de verdade
   if (url.pathname === location.pathname && url.search === location.search) return false;
+  // a home tem a própria largada (abertura) — não empilhar as duas
+  if (url.pathname === "/") return false;
   return true;
 }
 
@@ -110,11 +112,14 @@ export function RouteLoader() {
       if (isInternalNavClick(e)) start();
     };
     document.addEventListener("click", onClick, true);
-    window.addEventListener("popstate", start);
+    const onPop = () => {
+      if (location.pathname !== "/") start();
+    };
+    window.addEventListener("popstate", onPop);
     window.addEventListener(START_EVENT, start);
     return () => {
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("popstate", start);
+      window.removeEventListener("popstate", onPop);
       window.removeEventListener(START_EVENT, start);
     };
   }, [start]);

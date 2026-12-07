@@ -514,8 +514,9 @@
    LARGADA — miniatura da árvore no hero da home. A sequência completa
    (pré-stage, stage, âmbar, verde) toca na ABERTURA (launch-intro.tsx);
    quando ela libera a página (.go no <html>), o verde daqui acende e o
-   título "larga" da esquerda com um rastro de velocidade. Sem .go
-   (JS quebrado), tudo aparece sozinho depois de ~4 s.
+   título "larga" da esquerda com um rastro de velocidade. As animações
+   ficam PAUSADAS até o .go; o script inline libera sozinho em 7 s se o
+   React não subir, e o <noscript> mostra tudo sem JS.
    ------------------------------------------------------------ */
 .tree-light {
   background: rgba(244, 243, 239, 0.07);
@@ -550,24 +551,19 @@
       transform: none;
     }
   }
+  /* Pausado até a abertura liberar (.go): quando libera, toca do começo. */
   .launch {
     opacity: 0;
-    animation: launch 0.7s var(--ease-out) 4s forwards;
+    animation: launch 0.7s var(--ease-out) 0.1s forwards paused;
   }
   .launch-2 {
-    animation-delay: 4.12s;
-  }
-  .launch-3 {
-    animation-delay: 4.24s;
-  }
-  :root.go .launch {
-    animation-delay: 0.1s;
-  }
-  :root.go .launch-2 {
     animation-delay: 0.22s;
   }
-  :root.go .launch-3 {
+  .launch-3 {
     animation-delay: 0.34s;
+  }
+  :root.go .launch {
+    animation-play-state: running;
   }
   /* rastro que cruza a tela no "verde" */
   @keyframes streak {
@@ -584,10 +580,10 @@
     }
   }
   .launch-streak {
-    animation: streak 0.9s var(--ease-out) 4s both;
+    animation: streak 0.9s var(--ease-out) 0.15s both paused;
   }
   :root.go .launch-streak {
-    animation-delay: 0.15s;
+    animation-play-state: running;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -804,11 +800,11 @@ body::before {
   }
   .pedestal {
     transform-origin: bottom;
-    animation: pedestal-up 0.7s var(--ease-out) both;
-    animation-delay: calc(var(--d, 0s) + 4.2s);
+    animation: pedestal-up 0.7s var(--ease-out) both paused;
+    animation-delay: calc(var(--d, 0s) + 0.45s);
   }
   :root.go .pedestal {
-    animation-delay: calc(var(--d, 0s) + 0.45s);
+    animation-play-state: running;
   }
   @keyframes drop-in {
     from {
@@ -817,11 +813,11 @@ body::before {
     }
   }
   .podium-drop {
-    animation: drop-in 0.55s var(--ease-out) both;
-    animation-delay: calc(var(--d, 0s) + 4.55s);
+    animation: drop-in 0.55s var(--ease-out) both paused;
+    animation-delay: calc(var(--d, 0s) + 0.8s);
   }
   :root.go .podium-drop {
-    animation-delay: calc(var(--d, 0s) + 0.8s);
+    animation-play-state: running;
   }
 }
 
